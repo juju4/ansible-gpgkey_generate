@@ -5,8 +5,13 @@ on:
   push:
   pull_request:
   workflow_dispatch:
-  schedule:  #  run weekly, every Monday 01:00
+  schedule:  # run weekly, every Monday 01:00
     - cron: '0 1 * * 1'
+  merge_group:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
 
 permissions: {}
 
@@ -58,6 +63,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           path: ${{ env.ANSIBLE_ROLE }}
+          persist-credentials: false
       - name: Set up Python
         uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97  # v7.0.0
         with:
@@ -69,7 +75,7 @@ jobs:
             /var/cache/apt/archives
             /var/lib/apt
             /var/_install
-          key: cache-ansible-harden-${{ steps.get-date.outputs.date }}
+          key: cache-ansible-${{ env.ANSIBLE_ROLE }}-${{ runner.os }}
       - name: Install dependencies
         run: |
           python3 -m pip install --upgrade pip
@@ -115,7 +121,7 @@ jobs:
         run: |
           systemctl -l --no-pager status
           systemctl -l --no-pager --failed
-          ls -l /usr/bin/ | egrep '(python|pip|ansible)'
+          find /usr/bin/ -ls | grep -E '(python|pip|ansible)'
           pip freeze
           pip3 freeze
           ip addr
