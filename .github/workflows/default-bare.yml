@@ -42,6 +42,7 @@ jobs:
         with:
           egress-policy: block
           allowed-endpoints: >
+            archive.ubuntu.com:443
             azure.archive.ubuntu.com:80
             dl.google.com:443
             esm.ubuntu.com:443
@@ -50,6 +51,8 @@ jobs:
             github.com:443
             packages.microsoft.com:443
             pypi.org:443
+            security.ubuntu.com:443
+            us-east-1.ec2.archive.ubuntu.com:443
             www.google.com:1025
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
