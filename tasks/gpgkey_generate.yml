@@ -63,12 +63,9 @@
     state: started
     enabled: yes
   become: yes
-  when: >
-    ansible_facts['os_family'] == "RedHat" and
-    not (ansible_facts['virtualization_type'] is defined and (
-        ansible_facts['virtualization_type'] == "docker" or ansible_facts['virtualization_type'] == "containerd"
-      )
-    )
+  when:
+    - ansible_facts['os_family'] == "RedHat"
+    - not is_container | bool
 - name: Check entropy state
   ansible.builtin.command: "cat /proc/sys/kernel/random/entropy_avail"
   changed_when: false
